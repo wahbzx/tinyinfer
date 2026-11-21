@@ -15,6 +15,18 @@ Run `cmake --build build`
 
 The binary will then be executable from `./build/tinyinfer`
 
+## How to run the tests
+
+Configure the build with tests enabled, build the test executable, and run it with CTest:
+
+```sh
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --target model_tests
+ctest --test-dir build --output-on-failure
+```
+
+The tests use small generated model files, so the TinyLlama weights are not needed.
+
 ## Safetensor format spec
 
 ![alt text](image.png)

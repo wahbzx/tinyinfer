@@ -63,3 +63,11 @@ target_include_directories(tinyinfer PRIVATE
 target_compile_definitions(tinyinfer PRIVATE
     TINYINFER_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
 )
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(model_tests tests/model_tests.cpp src/model.cpp)
+    target_include_directories(model_tests PRIVATE src)
+    target_link_libraries(model_tests PRIVATE nlohmann_json::nlohmann_json)
+    add_test(NAME model_tests COMMAND model_tests)
+endif()
