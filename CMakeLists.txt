@@ -42,6 +42,7 @@ FetchContent_MakeAvailable(sentencepiece)
 add_executable(tinyinfer
     src/main.cpp
     src/model.cpp
+    src/cpu_ops.cpp
     src/kernels/hello.cu
 )
 
@@ -70,4 +71,8 @@ if(BUILD_TESTING)
     target_include_directories(model_tests PRIVATE src)
     target_link_libraries(model_tests PRIVATE nlohmann_json::nlohmann_json)
     add_test(NAME model_tests COMMAND model_tests)
+    add_executable(cpu_ops_tests tests/cpu_ops_tests.cpp src/cpu_ops.cpp)
+    target_include_directories(cpu_ops_tests PRIVATE src)
+    target_link_libraries(cpu_ops_tests PRIVATE nlohmann_json::nlohmann_json)
+    add_test(NAME cpu_ops_tests COMMAND cpu_ops_tests)
 endif()

@@ -68,14 +68,14 @@ void test_model_loading() {
 
     const auto whole = model.load_tensor(tensor_name);
     require(whole.dtype == "BF16" && whole.shape == std::vector<std::size_t>{3, 2} &&
-            whole.bytes == data, "full tensor differs from fixture");
+            whole.data == data, "full tensor differs from fixture");
 
     for (std::size_t row = 0; row < 3; ++row) {
         const auto embedding = model.load_row(tensor_name, row);
         const auto start = data.begin() + static_cast<std::ptrdiff_t>(row * 4);
         require(embedding.dtype == "BF16" &&
                 embedding.shape == std::vector<std::size_t>{2} &&
-                embedding.bytes == std::vector<std::byte>(start, start + 4),
+                embedding.data == std::vector<std::byte>(start, start + 4),
                 "embedding row differs from fixture: " + std::to_string(row));
     }
 

@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <string>
 #include <sentencepiece_processor.h>
+#include "cpu_ops.hpp"
 #include "model.hpp"
 
 int tokeniser_experiment(Model& model) {
@@ -31,12 +32,18 @@ int tokeniser_experiment(Model& model) {
     }
 
     std::cout << '\n';
+    const auto norm_weight = bf16_to_float(
+        model.load_tensor("model.layers.0.input_layernorm.weight"));
     // Look up tokens in the embedding table
     for (int token_id : token_ids) {
         const auto embedding = model.load_row("model.embed_tokens.weight",
                                               static_cast<std::size_t>(token_id));
         std::cout << "Token " << token_id << " embedding: " << embedding.shape[0]
-                  << " " << embedding.dtype << " values (" << embedding.bytes.size() << " bytes)\n";
+                  << " " << embedding.dtype << " values (" << embedding.data.size() << " bytes)\n";
+        const auto normalized = rms_norm(bf16_to_float(embedding), norm_weight,
+                                         model.config().at("rms_norm_eps").get<float>());
+        std::cout << "Token " << token_id << " normalized: " << normalized.cols()
+                  << " FP32 values\n";
     }
     return 0;
 }

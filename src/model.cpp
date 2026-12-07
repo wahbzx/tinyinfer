@@ -83,14 +83,14 @@ std::vector<std::byte> Model::read_bytes(std::uint64_t start, std::uint64_t size
 }
 
 // Load in the raw tensor data
-LoadedTensor Model::load_tensor(const std::string& name) {
+Tensor<std::byte> Model::load_tensor(const std::string& name) {
     auto info = tensor_info(name);
     return {std::move(info.dtype), std::move(info.shape),
             read_bytes(data_start_ + info.start, info.end - info.start)};
 }
 
 // Load a single row of a tensor which helps us easily lookup the embeddings
-LoadedTensor Model::load_row(const std::string& name, std::size_t row) {
+Tensor<std::byte> Model::load_row(const std::string& name, std::size_t row) {
     auto info = tensor_info(name);
     if (info.shape.size() != 2 || row >= info.shape[0])
         throw std::out_of_range("Invalid row for tensor: " + name);

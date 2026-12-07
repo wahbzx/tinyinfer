@@ -7,12 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
-
-struct LoadedTensor {
-    std::string dtype;
-    std::vector<std::size_t> shape;
-    std::vector<std::byte> bytes;
-};
+#include "tensor.hpp"
 
 class Model {
 public:
@@ -20,8 +15,8 @@ public:
 
     const nlohmann::json& header() const { return header_; }
     const nlohmann::json& config() const { return config_; }
-    LoadedTensor load_tensor(const std::string& name);
-    LoadedTensor load_row(const std::string& name, std::size_t row);
+    Tensor<std::byte> load_tensor(const std::string& name);
+    Tensor<std::byte> load_row(const std::string& name, std::size_t row);
 
 private:
     static std::size_t dtype_size(const std::string& dtype);

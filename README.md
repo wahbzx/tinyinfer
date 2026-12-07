@@ -17,11 +17,11 @@ The binary will then be executable from `./build/tinyinfer`
 
 ## How to run the tests
 
-Configure the build with tests enabled, build the test executable, and run it with CTest:
+Configure the build with tests enabled, build the test executables, and run them with CTest:
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --target model_tests
+cmake --build build --target model_tests cpu_ops_tests
 ctest --test-dir build --output-on-failure
 ```
 
