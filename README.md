@@ -72,4 +72,26 @@ model.layers.0.self_attn.q_proj.weight dtype=BF16 shape=[2048,2048] offsets=[340
 model.layers.0.self_attn.v_proj.weight dtype=BF16 shape=[256,2048] offsets=[349184000,350232576]
 ```
 - High level overview of decoder: The input to the decoder layer -> (RMSNorm) uses  input_layernorm weights -> (GQA) uses self_attn.* weights -> (RMSNorm) post_attention_layernorm weights -> (FFN) mlp.* weights -> output of layer
+
+### Decoder layer data flow
+
+Let `x` be the current hidden-state matrix, with one row per token and 2,048 values per row. In the first layer, `x` comes from the token embeddings; in later layers, it is the previous layer's output. The layer performs the following steps:
+
+```text
+a = x + attention(RMSNorm(x, input_layernorm.weight), self_attn.* weights)
+n = RMSNorm(a, post_attention_layernorm.weight)
+
+gate = SiLU(linear(n, mlp.gate_proj.weight))
+up   = linear(n, mlp.up_proj.weight)
+mlp  = linear(gate ⊙ up, mlp.down_proj.weight)
+
+layer_output = a + mlp
+```
+
+Each `RMSNorm` normalizes its input and scales it with the named weight. Attention receives the first normalized result, and its output is added to the original `x` to form the first residual result, `a`. The second `RMSNorm` acts on `a`, not on the attention output alone.
+
+The feed-forward network projects `n` through separate gate and up weights. SiLU is applied to the gate result, then the gate and up results are multiplied element by element (`⊙`) The down projection applies its weight matrix to that product. *NOTE: this is not the same as matmul but more like your initial intuition if someone told you to multiply two matrices and you never did it befrore*. 
+
+Finally, the MLP output is added to `a` as the second residual connection. Here `linear(input, weight)` means a matrix multiplication using the stored weight layout `[output_features, input_features]`, so it is equivalent to `input × weightᵀ`.
+
 - Reference of Llama Transformer Architecture: https://github.com/huggingface/transformers/blob/v4.35.0/src/transformers/models/llama/modeling_llama.py
