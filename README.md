@@ -21,7 +21,7 @@ Configure the build with tests enabled, build the test executables, and run them
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --target model_tests cpu_ops_tests
+cmake --build build --target model_tests cpu_ops_tests architecture_tests
 ctest --test-dir build --output-on-failure
 ```
 
@@ -93,5 +93,7 @@ Each `RMSNorm` normalizes its input and scales it with the named weight. Attenti
 The feed-forward network projects `n` through separate gate and up weights. SiLU is applied to the gate result, then the gate and up results are multiplied element by element (`⊙`) The down projection applies its weight matrix to that product. *NOTE: this is not the same as matmul but more like your initial intuition if someone told you to multiply two matrices and you never did it befrore*. 
 
 Finally, the MLP output is added to `a` as the second residual connection. Here `linear(input, weight)` means a matrix multiplication using the stored weight layout `[output_features, input_features]`, so it is equivalent to `input × weightᵀ`.
+
+The CPU implementation writes this flow in `LlamaDecoderLayer::forward`. The layer receives its decoded weights and an attention function. `Architecture` then runs a list of layers in order, allowing another model to define a different layer function while reusing the tensor operations. The attention function is still to be implemented.
 
 - Reference of Llama Transformer Architecture: https://github.com/huggingface/transformers/blob/v4.35.0/src/transformers/models/llama/modeling_llama.py

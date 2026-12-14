@@ -48,3 +48,34 @@ Tensor<float> rms_norm(const Tensor<float>& input,
     }
     return result;
 }
+
+Tensor<float> linear(const Tensor<float>& input, const Tensor<float>& weight) {
+    if (input.shape.size() != 2 || weight.shape.size() != 2 ||
+        input.cols() != weight.cols() || input.data.size() != input.rows() * input.cols() ||
+        weight.data.size() != weight.rows() * weight.cols())
+        throw std::invalid_argument("Invalid linear dimensions");
+
+    Tensor<float> result(Tensor<float>::matrix_dimension(input.rows()),
+                         Tensor<float>::matrix_dimension(weight.rows()));
+    for (std::size_t row = 0; row < input.rows(); ++row)
+        for (std::size_t output = 0; output < weight.rows(); ++output)
+            for (std::size_t feature = 0; feature < input.cols(); ++feature)
+                result.at(row, output) += input.at(row, feature) * weight.at(output, feature);
+    return result;
+}
+
+Tensor<float> silu(const Tensor<float>& input) {
+    Tensor<float> result(input.shape, input.data);
+    for (auto& value : result.data)
+        value = value / (1.0f + std::exp(-value));
+    return result;
+}
+
+Tensor<float> elementwise_mul(const Tensor<float>& a, const Tensor<float>& b) {
+    if (a.shape != b.shape || a.data.size() != b.data.size())
+        throw std::invalid_argument("Elementwise multiplication requires matching shapes");
+    Tensor<float> result(a.shape, a.data);
+    for (std::size_t i = 0; i < result.data.size(); ++i)
+        result.data[i] *= b.data[i];
+    return result;
+}
